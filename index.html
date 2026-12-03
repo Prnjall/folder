@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Browse and download DSA study materials and R practical files.">
-  <title>DSA Study Materials</title>
+  <meta name="description" content="Browse and download AIT (Artificial Intelligence) Python practical files.">
+  <title>AIT Practical Materials</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-icon">📚</span><div><h1>DSA Study Materials</h1><p>Notes, practicals and resources</p></div></div>
+    <div class="brand"><span class="brand-icon">🤖</span><div><h1>AIT Practical Materials</h1><p>Artificial Intelligence Python practicals</p></div></div>
     <a class="download-all" href="download-all.zip" download>↓ Download all</a>
   </header>
   <main class="container">
     <section class="intro">
-      <div><p class="eyebrow">FILE LIBRARY</p><h2>Browse your materials</h2><p class="muted">Open a file to preview it, or download a copy.</p></div>
-      <div class="stats"><strong id="file-count">—</strong><span>files</span></div>
+      <div><p class="eyebrow">PRACTICAL LIBRARY</p><h2>Browse AIT practicals</h2><p class="muted">Open a practical to preview its Python code, or download a copy.</p></div>
+      <div class="stats"><strong id="file-count">—</strong><span>practicals</span></div>
     </section>
     <div class="toolbar">
-      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search files..." autocomplete="off"></label>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search practicals or files..." autocomplete="off"></label>
       <select id="type-filter" aria-label="Filter by file type">
-        <option value="">All file types</option><option value="pdf">PDF</option><option value="docx">Word</option><option value="txt">Text</option><option value="r">R scripts</option>
+        <option value="">All file types</option><option value="py">Python (.py)</option>
       </select>
     </div>
     <nav id="breadcrumbs" class="breadcrumbs" aria-label="Folder path"><button data-folder="">All files</button></nav>
