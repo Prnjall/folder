@@ -33,7 +33,13 @@
   <dialog id="preview-dialog">
     <div class="preview-head"><div><strong id="preview-title">Preview</strong><p id="preview-subtitle"></p></div><button id="close-preview" class="close" aria-label="Close preview">×</button></div>
     <div id="preview-content" class="preview-content"></div>
-    <div class="preview-actions"><a id="preview-download" class="button" download>Download file</a></div>
+    <div class="preview-actions">
+      <div class="preview-copy-group">
+        <button id="copy-code" type="button" class="button button-secondary">Copy Code</button>
+        <span id="copy-status" class="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      <a id="preview-download" class="button" download>Download file</a>
+    </div>
   </dialog>
   <script src="app.js"></script>
 </body>

@@ -1,5 +1,6 @@
 const listEl=document.getElementById("file-list"),searchEl=document.getElementById("search"),filterEl=document.getElementById("type-filter"),crumbEl=document.getElementById("breadcrumbs");
-let files=[],currentFolder="";
+const copyBtn=document.getElementById("copy-code"),copyStatusEl=document.getElementById("copy-status");
+let files=[],currentFolder="",currentPreviewCode="",copyResetTimer=null;
 const iconFor=t=>({py:"🐍",pdf:"📕",docx:"📘",doc:"📘",txt:"📄",r:"🧩",csv:"📊",xlsx:"📊",png:"🖼️",jpg:"🖼️"}[t]||"📄");
 const prettySize=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(1)+" MB";
 const safePath=p=>p.split("/").map(encodeURIComponent).join("/");
@@ -16,12 +17,82 @@ function render(){
 }
 function renderCrumbs(){crumbEl.innerHTML="";const root=document.createElement("button");root.textContent="All files";root.onclick=()=>{currentFolder="";render()};crumbEl.appendChild(root);let path="";currentFolder.split("/").filter(Boolean).forEach(part=>{path=path?path+"/"+part:part;const sep=document.createElement("span");sep.textContent=" / ";crumbEl.appendChild(sep);const b=document.createElement("button");b.textContent=part;const target=path;b.onclick=()=>{currentFolder=target;render()};crumbEl.appendChild(b)})}
 const dlg=document.getElementById("preview-dialog");
-async function preview(f,url){document.getElementById("preview-title").textContent=f.title||f.name;document.getElementById("preview-subtitle").textContent=f.path;document.getElementById("preview-download").href=url;document.getElementById("preview-download").download=f.name;const area=document.getElementById("preview-content");area.innerHTML="";
- if(f.type==="pdf"){const frame=document.createElement("iframe");frame.src=url;area.appendChild(frame)}
- else if(["py","txt","r","csv","md","json","log"].includes(f.type)){const pre=document.createElement("pre");pre.textContent="Loading…";area.appendChild(pre);try{const res=await fetch(url);pre.textContent=await res.text()}catch(e){pre.textContent="Preview unavailable. Please download the file."}}
- else{area.innerHTML='<p>This file type is best opened after downloading.</p>'}
- dlg.showModal()}
-document.getElementById("close-preview").onclick=()=>dlg.close();
-dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+function resetCopyState(){
+  if(copyResetTimer){clearTimeout(copyResetTimer);copyResetTimer=null}
+  copyBtn.textContent="Copy Code";
+  copyStatusEl.textContent="";
+  copyStatusEl.classList.remove("error");
+}
+async function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{await navigator.clipboard.writeText(text);return}catch(e){}
+  }
+  const ta=document.createElement("textarea");
+  ta.value=text;
+  ta.setAttribute("readonly","");
+  ta.style.position="fixed";
+  ta.style.opacity="0";
+  ta.style.pointerEvents="none";
+  dlg.appendChild(ta);
+  ta.select();
+  const ok=document.execCommand("copy");
+  dlg.removeChild(ta);
+  if(!ok)throw Error("Copy command failed");
+}
+copyBtn.addEventListener("click",async()=>{
+  if(!currentPreviewCode){
+    copyStatusEl.textContent="No code loaded to copy.";
+    copyStatusEl.classList.add("error");
+    return;
+  }
+  try{
+    await copyText(currentPreviewCode);
+    if(copyResetTimer)clearTimeout(copyResetTimer);
+    copyBtn.textContent="Copied!";
+    copyStatusEl.textContent="Code copied to clipboard.";
+    copyStatusEl.classList.remove("error");
+    copyResetTimer=setTimeout(()=>{
+      copyBtn.textContent="Copy Code";
+      copyStatusEl.textContent="";
+      copyResetTimer=null;
+    },2000);
+  }catch(e){
+    copyStatusEl.textContent="Failed to copy code. Please copy manually.";
+    copyStatusEl.classList.add("error");
+  }
+});
+async function preview(f,url){
+  resetCopyState();
+  currentPreviewCode="";
+  document.getElementById("preview-title").textContent=f.title||f.name;
+  document.getElementById("preview-subtitle").textContent=f.path;
+  document.getElementById("preview-download").href=url;
+  document.getElementById("preview-download").download=f.name;
+  const area=document.getElementById("preview-content");
+  area.innerHTML="";
+  const isText=["py","txt","r","csv","md","json","log"].includes(f.type);
+  copyBtn.style.display=isText?"":"none";
+  copyBtn.disabled=isText;
+  dlg.showModal();
+  if(f.type==="pdf"){const frame=document.createElement("iframe");frame.src=url;area.appendChild(frame)}
+  else if(isText){
+    const pre=document.createElement("pre");
+    pre.textContent="Loading…";
+    area.appendChild(pre);
+    try{
+      const res=await fetch(url);
+      if(!res.ok)throw Error("HTTP "+res.status);
+      const text=await res.text();
+      currentPreviewCode=text;
+      pre.textContent=text;
+      copyBtn.disabled=false;
+    }catch(e){
+      pre.textContent="Preview unavailable. Please download the file.";
+    }
+  }else{area.innerHTML='<p>This file type is best opened after downloading.</p>'}
+}
+document.getElementById("close-preview").onclick=()=>{resetCopyState();dlg.close()};
+dlg.addEventListener("click",e=>{if(e.target===dlg){resetCopyState();dlg.close()}});
+dlg.addEventListener("cancel",()=>resetCopyState());
 searchEl.addEventListener("input",()=>{currentFolder="";render()});filterEl.addEventListener("change",()=>{currentFolder="";render()});
 fetch("files.json").then(r=>{if(!r.ok)throw Error("Could not load file list");return r.json()}).then(data=>{files=data;document.getElementById("file-count").textContent=files.length;render()}).catch(()=>{listEl.innerHTML='<p class="empty">Could not load the file list. Make sure files.json is uploaded beside index.html.</p>'});
