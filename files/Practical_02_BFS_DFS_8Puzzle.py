@@ -1,71 +1,56 @@
+
 from collections import deque
 
 moves = {'U': -3, 'D': 3, 'L': -1, 'R': 1}
 
-def is_valid(pos, move):
-    if move == 'L' and pos % 3 == 0:
-        return False
-    if move == 'R' and pos % 3 == 2:
-        return False
-    if move == 'U' and pos < 3:
-        return False
-    if move == 'D' and pos > 5:
-        return False
-    return True
+def is_valid(p, m):
+    return not (m == 'L' and p % 3 == 0 or
+                m == 'R' and p % 3 == 2 or
+                m == 'U' and p < 3 or
+                m == 'D' and p > 5)
 
-def get_neighbors(state):
-    neighbors = []
-    zero_pos = state.index('0')
-    for move, step in moves.items():
-        if is_valid(zero_pos, move):
-            new_state = list(state)
-            swap_pos = zero_pos + step
-            new_state[zero_pos], new_state[swap_pos] = new_state[swap_pos], new_state[zero_pos]
-            neighbors.append(''.join(new_state))
-    return neighbors
+def get_neighbors(s):
+    p = s.index('0')
+    result = []
+    for m, step in moves.items():
+        if is_valid(p, m):
+            a = list(s)
+            q = p + step
+            a[p], a[q] = a[q], a[p]
+            result.append(''.join(a))
+    return result
 
 def bfs(start, goal):
-    visited = {start}
-    queue = deque([start])
-    order = []
+    visited, queue, order = {start}, deque([start]), []
     while queue:
-        state = queue.popleft()
-        order.append(state)
-        if state == goal:
-            return order
-        for neighbor in get_neighbors(state):
-            if neighbor not in visited:
-                visited.add(neighbor)
-                queue.append(neighbor)
+        s = queue.popleft()
+        order.append(s)
+        if s == goal:
+            break
+        for n in get_neighbors(s):
+            if n not in visited:
+                visited.add(n)
+                queue.append(n)
     return order
 
 def dfs(start, goal):
-    visited = {start}
-    stack = [start]
-    order = []
+    visited, stack, order = {start}, [start], []
     while stack:
-        state = stack.pop()
-        order.append(state)
-        if state == goal:
-            return order
-        for neighbor in get_neighbors(state):
-            if neighbor not in visited:
-                visited.add(neighbor)
-                stack.append(neighbor)
+        s = stack.pop()
+        order.append(s)
+        if s == goal:
+            break
+        for n in get_neighbors(s):
+            if n not in visited:
+                visited.add(n)
+                stack.append(n)
     return order
 
-start = "123405678"
+start = "123450678"
 goal = "123456780"
-print("BFS for 8-Puzzle (Partial)")
-bfs_order = bfs(start, goal)
-print(bfs_order[0])
-print(bfs_order[1])
-print("...")
-print(bfs_order[-1])
-print("Goal reached!")
-print("DFS for 8-Puzzle (Partial)")
-dfs_order = dfs(start, goal)
-print(dfs_order[0])
-print("...")
-print(dfs_order[-1])
-print("Goal reached!")
+
+for name, search in [("BFS", bfs), ("DFS", dfs)]:
+    order = search(start, goal)
+    print(name, "for 8-Puzzle (Partial)")
+    print(*order[:2], "...", order[-1], sep="\n")
+    print("Goal reached!" if order[-1] == goal else "Goal not reachable!")

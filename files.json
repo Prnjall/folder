@@ -4,69 +4,69 @@
     "name": "Practical_01_Water_Jug.py",
     "title": "1. Water Jug Problem",
     "type": "py",
-    "size": 329
+    "size": 824
   },
   {
     "path": "Practical_02_BFS_DFS_8Puzzle.py",
     "name": "Practical_02_BFS_DFS_8Puzzle.py",
     "title": "2. BFS and DFS – 8 Puzzle",
     "type": "py",
-    "size": 1854
+    "size": 1525
   },
   {
     "path": "Practical_03_AStar_Heuristics.py",
     "name": "Practical_03_AStar_Heuristics.py",
     "title": "3. A* Search – Manhattan & Euclidean",
     "type": "py",
-    "size": 1449
+    "size": 1031
   },
   {
     "path": "Practical_04_CSP_Forward_Checking.py",
     "name": "Practical_04_CSP_Forward_Checking.py",
     "title": "4. CSP – N Queens, Sudoku, Map Coloring",
     "type": "py",
-    "size": 3635
+    "size": 2385
   },
   {
     "path": "Practical_05_TicTacToe_Minimax.py",
     "name": "Practical_05_TicTacToe_Minimax.py",
     "title": "5. Tic-Tac-Toe – Minimax",
     "type": "py",
-    "size": 2376
+    "size": 1845
   },
   {
     "path": "Practical_06_TruthTable_Resolution.py",
     "name": "Practical_06_TruthTable_Resolution.py",
     "title": "6. Truth Table and Resolution",
     "type": "py",
-    "size": 1019
+    "size": 630
   },
   {
     "path": "Practical_07_Certainty_Factors.py",
     "name": "Practical_07_Certainty_Factors.py",
     "title": "7. Certainty Factor Calculation",
     "type": "py",
-    "size": 1348
+    "size": 865
   },
   {
     "path": "Practical_08_Bayes_Theorem.py",
     "name": "Practical_08_Bayes_Theorem.py",
     "title": "8. Bayes' Theorem",
     "type": "py",
-    "size": 3034
+    "size": 707
   },
   {
     "path": "Practical_09_Rule_Based_Expert_System.py",
     "name": "Practical_09_Rule_Based_Expert_System.py",
     "title": "9. Rule-Based Expert System",
     "type": "py",
-    "size": 3770
+    "size": 1480
   },
   {
     "path": "Practical_10_Fuzzy_Logic_Controller.py",
     "name": "Practical_10_Fuzzy_Logic_Controller.py",
     "title": "10. Fuzzy Logic Controller",
     "type": "py",
-    "size": 4868
+    "size": 2006
   }
 ]

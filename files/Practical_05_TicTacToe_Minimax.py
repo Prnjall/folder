@@ -1,85 +1,71 @@
+
 import math
 
-def print_board(board):
-    for row in [board[i * 3:(i + 1) * 3] for i in range(3)]:
-        print("| " + " | ".join(row) + " |")
+def print_board(b):
+    for i in range(0, 9, 3):
+        print("| " + " | ".join(b[i:i+3]) + " |")
     print()
 
-def check_winner(board):
-    combos = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]]
-    for combo in combos:
-        if board[combo[0]] == board[combo[1]] == board[combo[2]] != " ":
-            return board[combo[0]]
-    if " " not in board:
-        return "Draw"
-    return None
+def check_winner(b):
+    wins = [(0,1,2),(3,4,5),(6,7,8),
+            (0,3,6),(1,4,7),(2,5,8),(0,4,8),(2,4,6)]
+    for a,c,d in wins:
+        if b[a] == b[c] == b[d] != " ":
+            return b[a]
+    return "Draw" if " " not in b else None
 
-def minimax(board, depth, is_maximizing):
-    winner = check_winner(board)
-    if winner == "X":
-        return -1
-    if winner == "O":
-        return 1
-    if winner == "Draw":
-        return 0
-    if is_maximizing:
-        best = -math.inf
-        for i in range(9):
-            if board[i] == " ":
-                board[i] = "O"
-                score = minimax(board, depth + 1, False)
-                board[i] = " "
-                best = max(best, score)
-        return best
-    best = math.inf
+def minimax(b, is_max):
+    w = check_winner(b)
+    if w == "O": return 1
+    if w == "X": return -1
+    if w == "Draw": return 0
+
+    best = -math.inf if is_max else math.inf
     for i in range(9):
-        if board[i] == " ":
-            board[i] = "X"
-            score = minimax(board, depth + 1, True)
-            board[i] = " "
-            best = min(best, score)
+        if b[i] == " ":
+            b[i] = "O" if is_max else "X"
+            score = minimax(b, not is_max)
+            b[i] = " "
+            best = max(best, score) if is_max else min(best, score)
     return best
 
-def best_move(board):
-    best_score = -math.inf
-    move = None
+def best_move(b):
+    best, move = -math.inf, None
     for i in range(9):
-        if board[i] == " ":
-            board[i] = "O"
-            score = minimax(board, 0, False)
-            board[i] = " "
-            if score > best_score:
-                best_score = score
-                move = i
+        if b[i] == " ":
+            b[i] = "O"
+            score = minimax(b, False)
+            b[i] = " "
+            if score > best:
+                best, move = score, i
     return move
 
 def play_game():
-    board = [" "] * 9
+    b = [" "] * 9
     print("You are X. Computer is O.")
-    print_board(board)
+    print_board(b)
+
     while True:
         try:
             move = int(input("Enter your move (0-8): "))
-            if move < 0 or move > 8 or board[move] != " ":
-                print("Invalid move. Try again.")
+            if move not in range(9) or b[move] != " ":
+                print("Invalid move!")
                 continue
-        except (ValueError, EOFError):
-            print("Invalid move. Try again.")
+        except ValueError:
+            print("Invalid move!")
             continue
-        board[move] = "X"
-        print_board(board)
-        if check_winner(board):
-            break
-        ai_move = best_move(board)
-        board[ai_move] = "O"
-        print("Computer places O at position", ai_move)
-        print_board(board)
-        if check_winner(board):
-            break
-    winner = check_winner(board)
-    if winner == "Draw":
-        print("It's a Draw!")
-    else:
-        print("Winner is:", winner)
+
+        b[move] = "X"
+        print_board(b)
+        if check_winner(b): break
+
+        move = best_move(b)
+        b[move] = "O"
+        print("Computer places O at position", move)
+        print_board(b)
+        if check_winner(b): break
+
+    w = check_winner(b)
+    print("It's a Draw!" if w == "Draw" else "Winner is:", w)
 
 play_game()

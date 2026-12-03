@@ -1,42 +1,34 @@
+
 import math
 from heapq import heappush, heappop
 
-def manhattan(current, goal):
-    return abs(current[0] - goal[0]) + abs(current[1] - goal[1])
+def manhattan(a,b):
+    return abs(a[0]-b[0])+abs(a[1]-b[1])
 
-def euclidean(current, goal):
-    return math.sqrt((current[0] - goal[0]) ** 2 + (current[1] - goal[1]) ** 2)
+def euclidean(a,b):
+    return math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2)
 
-def astar(grid, start, goal, heuristic):
-    rows, cols = len(grid), len(grid[0])
-    open_list = []
-    heappush(open_list, (heuristic(start, goal), 0, start, [start]))
-    visited = set()
-    while open_list:
-        f, g, current, path = heappop(open_list)
-        if current == goal:
-            return path, g
-        if current in visited:
-            continue
-        visited.add(current)
-        x, y = current
-        for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
-            nx, ny = x + dx, y + dy
-            if 0 <= nx < rows and 0 <= ny < cols and grid[nx][ny] == 0 and (nx, ny) not in visited:
-                new_g = g + 1
-                new_f = new_g + heuristic((nx, ny), goal)
-                heappush(open_list, (new_f, new_g, (nx, ny), path + [(nx, ny)]))
-    return None, None
+def astar(grid,start,goal,h):
+    q=[(h(start,goal),0,start,[start])]
+    visited=set()
+    while q:
+        f,g,cur,path=heappop(q)
+        if cur==goal: return path,g
+        if cur in visited: continue
+        visited.add(cur)
+        for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]:
+            x,y=cur[0]+dx,cur[1]+dy
+            if 0<=x<len(grid) and 0<=y<len(grid[0]) and grid[x][y]==0 and (x,y) not in visited:
+                ng=g+1
+                heappush(q,(ng+h((x,y),goal),ng,(x,y),path+[(x,y)]))
+    return None,None
 
-grid = [[0,0,0,0,1], [1,1,0,1,0], [0,0,0,0,0], [0,1,1,1,0], [0,0,0,0,0]]
-start = (0, 0)
-goal = (4, 4)
-path, cost = astar(grid, start, goal, manhattan)
-print("Using Manhattan Heuristic")
-print("Path :", path)
-print("Number of Moves :", cost)
-print()
-path, cost = astar(grid, start, goal, euclidean)
-print("Using Euclidean Heuristic")
-print("Path :", path)
-print("Number of Moves :", cost)
+grid=[[0,0,0,0,1],[1,1,0,1,0],[0,0,0,0,0],[0,1,1,1,0],[0,0,0,0,0]]
+start=(0,0)
+goal=(4,4)
+
+for h,n in [(manhattan,"Manhattan"),(euclidean,"Euclidean")]:
+    path,cost=astar(grid,start,goal,h)
+    print("\nUsing",n,"Heuristic")
+    print("Path:",path)
+    print("Number of Moves:",cost)

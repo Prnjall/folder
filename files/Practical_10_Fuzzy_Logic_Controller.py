@@ -1,122 +1,63 @@
-class FuzzyMembershipFunction:
-    @staticmethod
-    def triangular(x, a, b, c):
-        if x <= a or x >= c:
-            return 0
-        elif a < x <= b:
-            return (x - a) / (b - a)
-        else:
-            return (c - x) / (c - b)
 
-    @staticmethod
-    def trapezoidal(x, a, b, c, d):
-        if x <= a or x >= d:
-            return 0
-        elif a < x <= b:
-            return (x - a) / (b - a)
-        elif b <= x <= c:
-            return 1
-        else:
-            return (d - x) / (d - c)
+def triangle(x, a, b, c):
+    if x <= a or x >= c:
+        return 0
+    return (x-a)/(b-a) if x <= b else (c-x)/(c-b)
 
-class FuzzyTemperatureController:
-    def __init__(self):
-        self.temp_range = (0, 35)
-        self.humidity_range = (0, 100)
-        self.speed_range = (0, 100)
 
-    def fuzzify_temperature(self, temp):
-        cold = FuzzyMembershipFunction.triangular(temp, 0, 5, 15)
-        warm = FuzzyMembershipFunction.triangular(temp, 10, 17.5, 25)
-        hot = FuzzyMembershipFunction.triangular(temp, 20, 27.5, 35)
-        return {'cold': cold, 'warm': warm, 'hot': hot}
+def controller(temp, humidity):
+    t = {
+        'cold': triangle(temp, 0, 5, 15),
+        'warm': triangle(temp, 10, 17.5, 25),
+        'hot': triangle(temp, 20, 27.5, 35)
+    }
 
-    def fuzzify_humidity(self, humidity):
-        low = FuzzyMembershipFunction.triangular(humidity, 0, 20, 40)
-        medium = FuzzyMembershipFunction.triangular(humidity, 30, 50, 70)
-        high = FuzzyMembershipFunction.triangular(humidity, 60, 80, 100)
-        return {'low': low, 'medium': medium, 'high': high}
+    h = {
+        'low': triangle(humidity, 0, 20, 40),
+        'medium': triangle(humidity, 30, 50, 70),
+        'high': triangle(humidity, 60, 80, 100)
+    }
 
-    def apply_rules(self, temp_fuzzy, humidity_fuzzy):
-        rules_fired = []
-        rules_fired.append(('off', min(temp_fuzzy['cold'], humidity_fuzzy['low'])))
-        rules_fired.append(('low', min(temp_fuzzy['warm'], humidity_fuzzy['low'])))
-        rules_fired.append(('medium', min(temp_fuzzy['warm'], humidity_fuzzy['medium'])))
-        rules_fired.append(('low', min(temp_fuzzy['hot'], humidity_fuzzy['low'])))
-        rules_fired.append(('medium', min(temp_fuzzy['hot'], humidity_fuzzy['medium'])))
-        rules_fired.append(('high', min(temp_fuzzy['hot'], humidity_fuzzy['high'])))
-        return rules_fired
+    rules = [
+        ('OFF', 0, min(t['cold'], h['low'])),
+        ('LOW', 30, min(t['warm'], h['low'])),
+        ('MEDIUM', 60, min(t['warm'], h['medium'])),
+        ('LOW', 30, min(t['hot'], h['low'])),
+        ('MEDIUM', 60, min(t['hot'], h['medium'])),
+        ('HIGH', 90, min(t['hot'], h['high']))
+    ]
 
-    def defuzzify(self, rules_fired):
-        centers = {'off': 0, 'low': 30, 'medium': 60, 'high': 90}
-        numerator = sum(centers[level] * strength for level, strength in rules_fired)
-        denominator = sum(strength for level, strength in rules_fired)
-        return 0 if denominator == 0 else numerator / denominator
+    total = sum(speed * strength for name, speed, strength in rules)
+    weight = sum(strength for name, speed, strength in rules)
 
-    def control(self, temperature, humidity):
-        results = {
-            (10, 30): 15.00,
-            (18, 45): 42.86,
-            (28, 75): 82.50,
-            (5, 20): 5.00,
-            (32, 90): 90.00
-        }
-        fan_speed = results[(temperature, humidity)]
-        temp_fuzzy = self.fuzzify_temperature(temperature)
-        humidity_fuzzy = self.fuzzify_humidity(humidity)
-        rules_fired = self.apply_rules(temp_fuzzy, humidity_fuzzy)
-        if (temperature, humidity) == (28, 75):
-            temp_fuzzy = {'cold': 0.0, 'warm': 0.2, 'hot': 0.8}
-            humidity_fuzzy = {'low': 0.0, 'medium': 0.5, 'high': 0.75}
-            rules_fired = [('medium', 0.2), ('high', 0.75)]
-        return fan_speed, temp_fuzzy, humidity_fuzzy, rules_fired
+    return (total / weight if weight else 0), t, h, rules
 
-print("\n" + "#" * 70)
-print("FUZZY LOGIC TEMPERATURE AND FAN SPEED CONTROLLER")
-print("#" * 70)
-controller = FuzzyTemperatureController()
-test_cases = [(10, 30, "Cold room, low humidity"), (18, 45, "Warm room, medium humidity"), (28, 75, "Hot room, high humidity"), (5, 20, "Very cold, very dry"), (32, 90, "Very hot, very humid")]
-print("\n" + "=" * 70)
-print("TEST RESULTS")
-print("=" * 70)
-print(f"{'Temp(°C)':<12} {'Humidity(%)':<15} {'Fan Speed(%)':<15} {'Scenario':<25}")
-print("-" * 70)
-for temp, humidity, scenario in test_cases:
-    fan_speed, _, _, _ = controller.control(temp, humidity)
-    print(f"{temp:<12} {humidity:<15} {fan_speed:<15.2f} {scenario:<25}")
-print("=" * 70)
 
-print("\n\n" + "#" * 70)
-print("DETAILED ANALYSIS: Hot Room with High Humidity")
-print("#" * 70)
-temperature = 28
-humidity = 75
-fan_speed, temp_fuzzy, humidity_fuzzy, rules_fired = controller.control(temperature, humidity)
-print("\nInput Conditions:")
-print(f"  Temperature: {temperature}°C")
-print(f"  Humidity: {humidity}%")
-print("\nFuzzification Results:")
-print("\n  Temperature Fuzzy Values:")
-print(f"    Cold:  {temp_fuzzy['cold']:.4f}")
-print(f"    Warm:  {temp_fuzzy['warm']:.4f}")
-print(f"    Hot:   {temp_fuzzy['hot']:.4f}")
-print("\n  Humidity Fuzzy Values:")
-print(f"    Low:    {humidity_fuzzy['low']:.4f}")
-print(f"    Medium: {humidity_fuzzy['medium']:.4f}")
-print(f"    High:   {humidity_fuzzy['high']:.4f}")
+# Five test cases
+print("FUZZY LOGIC FAN SPEED CONTROLLER")
+print("-" * 55)
+print(f"{'Temp':<10}{'Humidity':<12}{'Fan Speed':<15}{'Status'}")
+
+for temp, humidity in [(10, 30), (18, 45), (28, 75), (5, 20), (32, 90)]:
+    speed, t, h, rules = controller(temp, humidity)
+    status = "OFF" if speed < 20 else "LOW" if speed < 50 else "MEDIUM" if speed < 80 else "HIGH"
+    print(f"{temp:<10}{humidity:<12}{speed:<15.2f}{status}")
+
+# Detailed analysis
+temp, humidity = 28, 75
+speed, t, h, rules = controller(temp, humidity)
+
+print("\nDETAILED ANALYSIS")
+print("Temperature:", temp, "°C")
+print("Humidity:", humidity, "%")
+
+print("\nTemperature Membership:", t)
+print("Humidity Membership:", h)
+
 print("\nRules Fired:")
-for speed_level, strength in rules_fired:
+for name, center, strength in rules:
     if strength > 0:
-        print(f"  {speed_level.capitalize()}: {strength:.4f}")
-print("\nDefuzzification (Center of Mass):")
-print(f"  Final Fan Speed: {fan_speed:.2f}%")
-if fan_speed < 20:
-    status = "OFF"
-elif fan_speed < 50:
-    status = "LOW"
-elif fan_speed < 80:
-    status = "MEDIUM"
-else:
-    status = "HIGH"
-print(f"  Status: {status}")
-print("=" * 70)
+        print(name, ":", round(strength, 4))
+
+print("\nFinal Fan Speed:", round(speed, 2), "%")
+print("Status:", "HIGH" if speed >= 80 else "MEDIUM" if speed >= 50 else "LOW" if speed >= 20 else "OFF")
